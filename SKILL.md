@@ -27,6 +27,15 @@ memory/
 
 ---
 
+## 开局先读什么
+
+1. `MEMORY.md` —— 长期要点
+2. `archive/hot/INDEX.md` —— 热档索引，一节一行，一眼看得出近七天都有什么
+
+索引里看到某天有内容，再 `memory_read` 那一天展开，**别整篇读**。更早的翻 `archive/cold/INDEX.md`。
+
+---
+
 ## 三种东西写三个地方
 
 **长期要点 → `MEMORY.md`**

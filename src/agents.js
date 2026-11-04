@@ -23,7 +23,7 @@ export const HINT = [
   BEGIN,
   '记忆在这个工作空间的 `memory\\` 里：`MEMORY.md` 是长期要点，`TODO.md` 是待办，其余的按天写成日记。',
   '',
-  '- 开局先 `memory_read` 一下 `MEMORY.md` 和最近两天的日记；没有就跳过，别硬造。',
+  '- 开局先 `memory_read` 一下 `MEMORY.md` 和热档索引 `memory/archive/hot/INDEX.md`；索引里看到某天有内容再 `memory_read` 那一天展开，别整篇读。',
   '- 要翻更早的事，用 `memory_search`（默认只搜热档，`scope: "all"` 连冷档一起）。',
   '- 写回去用 `memory_add`，待办直接改 `TODO.md`。日记小节标题一律带时间：`## 【14:30 干了什么】`。',
   '- 密钥、密码、令牌这类凭据，**永远不写进记忆**。',
