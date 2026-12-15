@@ -30,7 +30,8 @@ import { startDailyTend } from './scheduler.js';
 import { syncAgentsHint } from './agents.js';
 
 export const name = 'dsh-memory-tide';
-export const inject = ['tools'];
+// timer 是每日自动归纳用的：声明了它，宿主才会把 ctx.setInterval 放进插件上下文。
+export const inject = ['tools', 'timer'];
 
 /**
  * 本插件**不 import 任何 @deepseek-ai/* 包**。

@@ -107,10 +107,14 @@ export async function runOnce({ defaultRoot, force = false, now = new Date() } =
 
 /** 注册定时器：优先宿主提供的 ctx.setInterval，没有就退回全局 */
 function schedule(ctx, tick, intervalMs) {
-  if (ctx !== null && typeof ctx?.setInterval === 'function') {
+  if (ctx !== null && ctx !== undefined) {
     try {
-      const dispose = ctx.setInterval(tick, intervalMs);
-      return typeof dispose === 'function' ? dispose : () => {};
+      // 没注入 timer 时，宿主的代理在**读取** ctx.setInterval 这一步就会抛错，
+      // 所以连同读取一起放进 try：拿不到宿主的定时器就退回全局，不能让插件启动失败。
+      if (typeof ctx.setInterval === 'function') {
+        const dispose = ctx.setInterval(tick, intervalMs);
+        return typeof dispose === 'function' ? dispose : () => {};
+      }
     } catch {
       /* 落到全局 */
     }

@@ -28,7 +28,7 @@ function fakeCtx() {
 test('模块导出 apply / inject / name', () => {
   assert.equal(typeof plugin.apply, 'function');
   assert.equal(plugin.name, 'dsh-memory-tide');
-  assert.deepEqual(plugin.inject, ['tools']);
+  assert.deepEqual(plugin.inject, ['tools', 'timer']);
 });
 
 test('apply 注册七个工具，每个都带 output 和 JSON Schema 参数', async () => {

@@ -1,5 +1,20 @@
 # 更新日志
 
+## 0.1.10 — 2026-12-15
+
+修好每日自动归纳：0.1.9 的定时器从来没启动过。
+
+**为什么坏**
+- 插件只声明了 `tools` 依赖，但 `scheduler.js` 直接读 `ctx.setInterval`。Cordis 对没注入的服务会抛 `cannot get property "setInterval" without inject`，而这步在 `try` 外面；异常一路冒到 `apply` 又被静默吞掉，连启动 5 秒后的补跑都没挂上。
+- 手动 `memory_tend` 没事，所以平时感觉不到，只有热档一直不沉。
+
+**改了什么**
+- `src/index.js`：`inject` 加上 `timer`，宿主会把可随插件生命周期回收的 `ctx.setInterval` 注入进来。
+- `src/scheduler.js`：把 `ctx.setInterval` 的读取也放进 `try`。即使宿主没提供 timer，也只退回全局定时器，不会让插件启动失败。
+- `test/scheduler.test.mjs`：新增回归测试，守住 timer 声明、宿主定时器排程与回收、严格 ctx 下不抛错三件事。
+
+更新后需要重启 DSH，定时器才会用上新代码。
+
 ## 0.1.9 — 2026-11-04
 
 `AGENTS.md` 那段提示改成**开局读 `MEMORY.md` + 热档索引**，不再读「最近两天的日记」。
