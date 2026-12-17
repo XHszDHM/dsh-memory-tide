@@ -11,11 +11,11 @@ import { memoryPaths } from './paths.js';
 export const DEFAULTS = Object.freeze({
   /** 近 N 天的记忆一定留在热档，不动 */
   hotKeepDays: 7,
-  /** 过了 hotKeepDays 的记忆，被查过 >= 这么多次 → 钉在热档 */
+  /** 过了 hotKeepDays 的记忆，在有效期内被查过 >= 这么多次 → 凭热度留热档 */
   promoteHits: 3,
-  /** 冷档里的记忆被查过 >= 这么多次 → 升回热档 */
+  /** 冷档里的记忆在有效期内被查过 >= 这么多次 → 升回热档 */
   coldPromoteHits: 5,
-  /** 钉住的记忆连续这么多天没被查 → 解钉，按普通规则降温 */
+  /** 热度有效期：超过这么多天没被查，钉住的和靠旧次数留热的都不再留热档 */
   pinMaxDays: 90,
   /** 冷档最多留多少个文件，超了按日期从早到晚删 */
   coldMaxFiles: 120,

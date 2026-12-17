@@ -43,14 +43,16 @@ memory/
 | Situation | Result |
 | --- | --- |
 | Within `hotKeepDays` (default 7) days | always hot |
-| Older, but read ≥ `promoteHits` (default 3) times | stays hot, gets pinned |
-| Older, and never read | sinks to cold |
-| In cold, read ≥ `coldPromoteHits` (default 5) times | back to hot, pinned |
-| Pinned and unread for `pinMaxDays` (default 90) days | unpinned, flows again |
+| Older, read ≥ `promoteHits` (default 3) times, and last read within `pinMaxDays` (default 90) days | stays hot on earned heat |
+| Older, with too few reads or last read more than `pinMaxDays` ago | sinks to cold; old read counts no longer keep it hot |
+| In cold, read ≥ `coldPromoteHits` (default 5) times, and last read within `pinMaxDays` days | back to hot, pinned |
+| Pinned and unread for more than `pinMaxDays` days | unpinned and sinks back to cold, unless still within the recent hot window |
 | Cold tier exceeds `coldMaxFiles` (default 120) | oldest deleted first |
 | Hot tier exceeds `hotMaxFiles` (default 0 = unlimited) | oldest sinks (pinned untouched) |
 
 "Read" is counted **per day**, not per hit — five matches in one day count once. The days you actually revisit float up on their own.
+
+`pinMaxDays` is the heat expiry window, measured from the last read (`lastHit`), not from the day a day was pinned. Lifetime counts never keep a memory hot forever: after the window expires it has to be read again to regain heat. Only pinned entries with no recorded read time fall back to their pinned timestamp.
 
 **Moving between tiers is a move, never a delete.** Content is untouched; only the directory changes.
 

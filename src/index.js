@@ -289,9 +289,9 @@ export async function apply(ctx) {
     description: [
       '冷热档归纳，每天跑一次就行。规则：',
       '- 近 hotKeepDays 天一律留在热档',
-      '- 更早的，被查过 >= promoteHits 次或还钉着 → 留热档；否则沉冷档',
-      '- 冷档里被查过 >= coldPromoteHits 次 → 升回热档并钉住',
-      '- 钉住超过 pinMaxDays 天没再被查 → 解钉',
+      '- 更早的，在 pinMaxDays 天内被查过 >= promoteHits 次，或还钉着 → 留热档；否则沉冷档',
+      '- 冷档里在 pinMaxDays 天内被查过 >= coldPromoteHits 次 → 升回热档并钉住',
+      '- 钉住超过 pinMaxDays 天没再被查 → 解钉；旧查询次数不再让记忆留在热档',
       '- 冷档超过 coldMaxFiles 个 → 按日期从早到晚删',
       '',
       '搬动是移动不是删除，内容一个字不改。dryRun=true 只出报告不动文件。'
@@ -329,7 +329,7 @@ export async function apply(ctx) {
         `热档：${hot.map((item) => item.day).join('、') || '（空）'}`,
         `冷档：${cold.map((item) => item.day).join('、') || '（空）'}`,
         '',
-        `规则：近 ${config.hotKeepDays} 天必热 · 查满 ${config.promoteHits} 次钉住 · 冷档查满 ${config.coldPromoteHits} 次升回 · 钉满 ${config.pinMaxDays} 天没查就解钉 · 冷档最多 ${config.coldMaxFiles} 个`
+        `规则：近 ${config.hotKeepDays} 天必热 · ${config.pinMaxDays} 天内查满 ${config.promoteHits} 次留热 · 冷档 ${config.pinMaxDays} 天内查满 ${config.coldPromoteHits} 次升回并钉住 · 超过 ${config.pinMaxDays} 天没查就解钉降温 · 冷档最多 ${config.coldMaxFiles} 个`
       ];
       return lines.join('\n');
     }

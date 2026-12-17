@@ -3,9 +3,10 @@
  *
  * 规则（全部来自配置）：
  *   · 距今 <= hotKeepDays 的日子，一定留在热档
- *   · 更早的：被查过 >= promoteHits 次，或者被钉住且没超过 pinMaxDays → 留热档
+ *   · 更早的：被查过 >= promoteHits 次且最后一次被查距今未超过 pinMaxDays，或者被钉住 → 留热档
  *   · 其余 → 沉到冷档
- *   · 冷档里被查过 >= coldPromoteHits 次 → 升回热档，并钉住
+ *   · 冷档里被查过 >= coldPromoteHits 次且最近查询未过期 → 升回热档，并钉住
+ *   · 钉住超过 pinMaxDays 没再被查 → 解钉，再按上面的普通规则降温
  *   · 冷档超过 coldMaxFiles 个 → 按日期从早到晚删
  *   · 热档设了 hotMaxFiles 且超过 → 最老的沉到冷档（钉住的除外）
  *
@@ -16,12 +17,24 @@ import {
   listAll, listDays, moveDay, deleteDay, loadUsage, saveUsage,
   setPinned, ageOf, today
 } from './store.js';
+import { isoDay } from './paths.js';
 import { rebuildIndex } from './index-gen.js';
 
-function pinExpired(entry, config, nowDay) {
-  if (!entry.pinnedAt) return true;
-  const since = String(entry.pinnedAt).slice(0, 10);
-  return ageOf(since, nowDay) > config.pinMaxDays;
+/**
+ * 最后活动日的本地日期。lastHit 是 UTC 时间戳，不能直接切前十个字符：
+ * 东八区凌晨的查询，UTC 日期还是前一天。钉子没有 lastHit 时退回 pinnedAt。
+ */
+function lastActivityDay(entry) {
+  const raw = entry.lastHit ?? entry.pinnedAt;
+  if (!raw) return null;
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : isoDay(date);
+}
+
+/** 没留下活动记录、记录坏了，或最后一次活动已超过 pinMaxDays，都算凉了。 */
+function inactiveTooLong(entry, config, nowDay) {
+  const since = lastActivityDay(entry);
+  return since === null || ageOf(since, nowDay) > config.pinMaxDays;
 }
 
 export async function tendTide(paths, config, { dryRun = false } = {}) {
@@ -48,9 +61,10 @@ export async function tendTide(paths, config, { dryRun = false } = {}) {
   for (const { day, tier } of all) {
     const entry = usage.days[day] ?? { hits: 0, pinned: false, pinnedAt: null };
     const age = ageOf(day, nowDay);
+    const inactive = inactiveTooLong(entry, config, nowDay);
 
     // 钉住失效：太久没被查了
-    if (entry.pinned && pinExpired(entry, config, nowDay)) {
+    if (entry.pinned && inactive) {
       entry.pinned = false;
       entry.pinnedAt = null;
       report.unpinned.push(day);
@@ -60,13 +74,14 @@ export async function tendTide(paths, config, { dryRun = false } = {}) {
     let want;
     if (age <= config.hotKeepDays) {
       want = 'hot';
-    } else if (entry.pinned || entry.hits >= config.promoteHits) {
+    } else if (entry.pinned || (!inactive && entry.hits >= config.promoteHits)) {
       want = 'hot';
     } else {
       want = 'cold';
     }
 
-    if (tier === 'cold' && entry.hits >= config.coldPromoteHits && !entry.pinned) {
+    // 光有旧次数不算刚热起来；最近得被查过，否则解钉后会当场又被钉回去。
+    if (tier === 'cold' && !entry.pinned && !inactive && entry.hits >= config.coldPromoteHits) {
       want = 'hot';
       entry.pinned = true;
       entry.pinnedAt = new Date().toISOString();
