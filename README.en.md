@@ -70,6 +70,24 @@ Restart DSH afterwards.
 
 ---
 
+## Sharing the same memory with Coopanion
+
+Tide memory can also be used by a **Coopanion** desktop companion through its [`cortico-world-tide`](https://github.com/XHszDHM/cortico-world-tide) world extension. The extension bundles the same plain-file engine, so both programs use **one format**. Point them at the same `memory` folder and DSH and Coopanion share one memory store: the same `MEMORY.md`, `TODO.md`, diary days and indexes, with no import, export or sync copy.
+
+1. On the DSH side, use your workspace's usual `<workspace>/memory/` (or any existing tide memory folder).
+2. Install `cortico-world-tide` in Coopanion and open Settings → Tide Memory → Memory folder. Pick that `memory` folder. Picking the workspace root above it also works when it already contains a tide memory `memory` folder; the extension enters it automatically.
+3. Changes take effect on the next tool call. A diary entry written by Coopanion's `memory_add` is visible to DSH's next `memory_search` or `memory_read`, and updates to long-term notes made on the DSH side are visible to the companion. Both always see **the same files**.
+
+Keep in mind:
+
+- Each program serializes its own writes, but the two processes do **not** share a cross-process file lock. Ordinary reads and writes can be interleaved; do not run `memory_tend` or rebuild the indexes in both programs at the same moment.
+- DSH keeps its built-in daily rebalance. The Coopanion extension has no timer and only runs `memory_tend` when the companion calls it.
+- Neither extension ships an extra server or cloud sync. Once memory is read through a tool, that content is handled by the active model service like any other conversation content.
+
+Want the companion to have its own separate memories instead? Pick a new empty folder in Coopanion; this workspace's `memory/` stays untouched.
+
+---
+
 ## Seven tools
 
 | Tool | Purpose |

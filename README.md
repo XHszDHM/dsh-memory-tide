@@ -87,6 +87,24 @@ dsh plugin --profile desktop add link:D:/path/to/dsh-memory-tide
 
 ---
 
+## 和 Coopanion 共用同一个记忆库
+
+潮汐记忆也可以给 **Coopanion** 的桌宠用。Coopanion 上的对应扩展是 [`cortico-world-tide`](https://github.com/XHszDHM/cortico-world-tide)：它自带同一套纯文件引擎，和这里读写的是**同一个格式**。只要两边指向同一个 `memory` 文件夹，DSH 里的助手和 Coopanion 里的桌宠就共用一个记忆库——同一份 `MEMORY.md`、`TODO.md`、日记和索引，不需要导入、导出或同步副本。
+
+1. DSH 这边照常使用当前工作空间的 `<工作空间>/memory/`（或者已有的任意一份潮汐记忆文件夹）。
+2. 在 Coopanion 安装 `cortico-world-tide`，打开「设置 → 潮汐记忆 → 记忆文件夹」，直接选这个 `memory` 文件夹。选它的上一层工作空间也可以：只要里面已有一个潮汐记忆的 `memory` 文件夹，扩展会自动走进去。
+3. 保存后下一次工具调用生效。Coopanion 用 `memory_add` 写下的日记，DSH 下一次 `memory_search` / `memory_read` 就能翻到；反过来，这边更新的长期要点，桌宠也读得到。两边看到的始终是**同一份文件**。
+
+几件要知道的事：
+
+- 两个程序各自给自己的写操作排队，但**进程之间没有共享的文件锁**。普通读写错开用没问题；不要安排两边在同一时刻一起跑 `memory_tend` 或重建索引。
+- DSH 插件每天的自动归纳照旧。Coopanion 那个扩展不会自己定时归纳，需要时由桌宠调用 `memory_tend`。
+- 两个扩展都没有额外的服务器，不做云同步；但记忆被工具读出来之后，会和普通对话一样交给你正在使用的模型服务处理。
+
+只想让桌宠用自己独立的一份记忆？在 Coopanion 里另选一个空文件夹就行，这边的工作空间 `memory/` 不受影响。
+
+---
+
 ## 七个工具
 
 | 工具 | 干什么 |
